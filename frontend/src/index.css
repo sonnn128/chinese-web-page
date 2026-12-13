@@ -522,6 +522,9 @@ h1, h2, h3, p { margin-top: 0; }
   .skill-card { min-height: 132px; }
 }
 @media (max-width: 760px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  textarea,
+  select { font-size: 16px; }
   .sidebar { position: sticky; top: 0; width: 64px; height: 100vh; align-items: center; padding: 18px 8px 12px; }
   .sidebar-header { width: 100%; flex-direction: column; gap: 7px; }
   .brand { padding: 0; }
