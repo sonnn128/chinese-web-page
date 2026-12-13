@@ -6,7 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+RUN test -s public/data/hsk-3.0-vocabulary.json && npm run build
 
 FROM nginx:alpine
 
