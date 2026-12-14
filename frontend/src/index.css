@@ -417,6 +417,8 @@ h1, h2, h3, p { margin-top: 0; }
 .auth-error { padding: 9px 10px; border: 1px solid #f0d7d0; border-radius: 6px; background: #fcf3f0; color: #a86658; font-size: 9px; line-height: 1.5; }
 .auth-switch { margin-top: 17px; color: #929b90; font-size: 9px; text-align: center; }
 .auth-switch button { padding: 0; border: 0; background: transparent; color: #4a7956; font-size: inherit; font-weight: 700; cursor: pointer; }
+.auth-guest-link { display: block; margin: 14px auto 0; padding: 0; border: 0; background: transparent; color: #4a7956; font-size: 9px; font-weight: 700; cursor: pointer; }
+.auth-guest-link:hover { text-decoration: underline; }
 .auth-local-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 18px; padding-top: 13px; border-top: 1px solid #eff1ec; color: #a29a84; font-size: 8px; }
 .auth-local-note svg { color: #b39c64; }
 
@@ -1052,6 +1054,7 @@ html[data-theme='dark'] .auth-eyebrow { color: #97a999; }
 html[data-theme='dark'] .auth-form label { color: #b7c5b7; }
 html[data-theme='dark'] .auth-switch { color: #9daa9d; }
 html[data-theme='dark'] .auth-switch button { color: #8ec99b; }
+html[data-theme='dark'] .auth-guest-link { color: #8ec99b; }
 html[data-theme='dark'] .auth-local-note { border-top-color: #2a362c; color: #b3a486; }
 html[data-theme='dark'] .auth-local-note svg { color: #cfa963; }
 

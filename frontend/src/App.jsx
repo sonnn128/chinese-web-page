@@ -265,13 +265,6 @@ function App() {
   }, [progress, accessToken, readySessionKey, sessionKey]);
 
   useEffect(() => {
-    if (!accessToken) {
-      setVocabulary(starterVocabulary);
-      setVocabularyStatus('idle');
-      setVocabularyError('');
-      return undefined;
-    }
-
     let active = true;
     setVocabularyStatus('loading');
     setVocabularyError('');
@@ -293,7 +286,7 @@ function App() {
       });
 
     return () => { active = false; };
-  }, [accessToken, vocabularyRetry]);
+  }, [vocabularyRetry]);
 
   useEffect(() => {
     if (!levelPickerOpen) return undefined;
@@ -489,10 +482,6 @@ function App() {
     setSpoken(false);
   };
 
-  if (!accessToken && location.pathname !== '/login') {
-    return <Navigate to="/login" replace />;
-  }
-
   if (location.pathname === '/login') {
     if (accessToken) return <Navigate to="/" replace />;
     return <AuthPage theme={theme} onToggleTheme={toggleTheme} onAuthenticated={(username, token) => {
@@ -553,7 +542,7 @@ function App() {
           </div>
           <div className="profile">
             <div className="avatar">安</div>
-            <div className="profile-copy"><strong>{user?.name || user?.username || 'Học viên'}</strong><span>Hành trình tiếng Trung</span></div>
+            <div className="profile-copy"><strong>{user?.name || user?.username || 'Khách'}</strong><span>{accessToken ? 'Hành trình tiếng Trung' : 'Lưu trên thiết bị này'}</span></div>
             <button className="icon-button profile-more" aria-label="Thông tin học viên"><HelpCircle size={17} /></button>
           </div>
         </div>
@@ -1315,7 +1304,7 @@ function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
         <div className="auth-decoration" aria-hidden="true">学</div>
         <div className="auth-eyebrow"><span className="eyebrow-dot" /> HÀNH TRÌNH CỦA RIÊNG BẠN</div>
         <h1>{mode === 'login' ? <>Mừng bạn <span>trở lại.</span></> : <>Bắt đầu <span>hành trình mới.</span></>}</h1>
-        <p className="auth-description">Đăng nhập để lưu tiến độ HSK, flashcard và sổ từ cần ôn theo tài khoản của bạn.</p>
+        <p className="auth-description">Đăng nhập để đồng bộ tiến độ HSK, flashcard và sổ từ cần ôn giữa các thiết bị. Bạn vẫn có thể học mà không cần tài khoản.</p>
         <form className="auth-form" onSubmit={submit}>
           <label>Tên đăng nhập<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required maxLength={100} placeholder="Ví dụ: linhnguyen" /></label>
           <label>Mật khẩu<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={6} placeholder="Ít nhất 6 ký tự" /></label>
@@ -1324,7 +1313,8 @@ function AuthPage({ theme, onToggleTheme, onAuthenticated }) {
           <button className="button-primary auth-submit" type="submit" disabled={submitting}>{submitting ? 'Đang xử lý...' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'} <ArrowRight size={16} /></button>
         </form>
         <div className="auth-switch">{mode === 'login' ? 'Chưa có tài khoản?' : 'Đã có tài khoản?'} <button onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}> {mode === 'login' ? 'Tạo tài khoản' : 'Đăng nhập'}</button></div>
-        <div className="auth-local-note"><Sparkles size={15} /> Tiến độ của bạn sẽ được đồng bộ riêng sau khi đăng nhập.</div>
+        <button className="auth-guest-link" type="button" onClick={() => navigate('/')}>Tiếp tục học không cần tài khoản</button>
+        <div className="auth-local-note"><Sparkles size={15} /> Khi chưa đăng nhập, tiến độ được lưu trên thiết bị này.</div>
       </section>
     </main>
   );
