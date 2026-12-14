@@ -16,6 +16,7 @@ import {
   Layers,
   Languages,
   Menu,
+  MessageCircle,
   Mic2,
   Moon,
   NotebookPen,
@@ -33,6 +34,7 @@ import {
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { buildVocabulary, hskLevels, isVocabularyInLevel, skills, vocabulary as starterVocabulary } from './learningData';
 import { createQuestions, getLevelProgress, grammarForLevel, lessonCountForLevel } from './curriculum';
+import { conversationSentenceCount, conversationTopics } from './conversationData';
 import api from './services/api';
 import { useAuthStore } from './stores/auth.store';
 
@@ -42,6 +44,7 @@ const navigation = [
   { id: 'grammar', label: 'Ngữ pháp', icon: FileText },
   { id: 'notes', label: 'Sổ từ cần ôn', icon: NotebookPen },
   { id: 'practice', label: 'Luyện 4 kỹ năng', icon: AudioLines },
+  { id: 'sentences', label: '1k câu giao tiếp', icon: MessageCircle },
 ];
 
 function readProgress(storageKey) {
@@ -97,6 +100,7 @@ const learningPagePaths = {
   flashcards: '/flashcards',
   notes: '/notes',
   practice: '/practice',
+  sentences: '/sentences',
 };
 
 function getLearningRoute(pathname) {
@@ -177,6 +181,7 @@ function App() {
   const [levelPickerOpen, setLevelPickerOpen] = useState(false);
   const [levelPickerAnchor, setLevelPickerAnchor] = useState('header');
   const [selectedVocabularyTopic, setSelectedVocabularyTopic] = useState(() => getLearningRoute(location.pathname).topic);
+  const [selectedConversationTopic, setSelectedConversationTopic] = useState('');
   const [search, setSearch] = useState('');
   const [progress, setProgress] = useState(() => readProgress(progressKey));
   const [activeSkill, setActiveSkill] = useState(null);
@@ -313,6 +318,9 @@ function App() {
   const activeVocabularyTopic = vocabularyTopics.some(({ name }) => name === selectedVocabularyTopic)
     ? selectedVocabularyTopic
     : vocabularyTopics[0]?.name || '';
+  const conversationTopicsForLevel = conversationTopics.filter((topic) => topic.level === activeLevel);
+  const activeConversationTopic = conversationTopicsForLevel.find(({ id }) => id === selectedConversationTopic)
+    || conversationTopicsForLevel[0];
 
   useEffect(() => {
     if (activeVocabularyTopic !== selectedVocabularyTopic) {
@@ -684,7 +692,74 @@ function App() {
             progress={progress}
           />
         )}
+        {page === 'sentences' && (
+          <ConversationPage
+            activeLevel={activeLevel}
+            topics={conversationTopicsForLevel}
+            selectedTopic={activeConversationTopic}
+            selectedTopicId={selectedConversationTopic}
+            onSelectTopic={(topicId) => setSelectedConversationTopic(topicId)}
+            onBack={() => setSelectedConversationTopic('')}
+            onSpeak={speak}
+            totalSentences={conversationSentenceCount}
+          />
+        )}
       </main>
+    </div>
+  );
+}
+
+function ConversationPage({ activeLevel, topics, selectedTopic, selectedTopicId, onSelectTopic, onBack, onSpeak, totalSentences }) {
+  const [query, setQuery] = useState('');
+  const visibleTopics = topics.filter(({ title }) => title.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')));
+  const showingTopics = !query && selectedTopic && selectedTopic.id === selectedTopicId;
+
+  return (
+    <div className="page-wrap subpage">
+      <div className="page-intro">
+        <div>
+          {showingTopics && <button className="vocab-back" onClick={onBack}><ArrowLeft size={14} /> Tất cả chủ đề HSK {activeLevel}</button>}
+          <div className="eyebrow"><span className="eyebrow-dot" /> GIAO TIẾP THEO CHỦ ĐỀ · HSK {activeLevel}</div>
+          <h1>{showingTopics ? selectedTopic.title : '1.000 câu'}<span>{showingTopics ? '.' : ' giao tiếp thông dụng.'}</span></h1>
+          <p>{showingTopics
+            ? `10 câu giao tiếp theo chủ đề ${selectedTopic.title}. Chạm biểu tượng loa để nghe trọn câu tiếng Trung.`
+            : `Chọn một chủ đề HSK ${activeLevel} để học câu giao tiếp. Mỗi chủ đề có đúng 10 câu, nghe được toàn bộ câu.`}</p>
+        </div>
+      </div>
+      {!showingTopics && (
+        <>
+          <div className="conversation-summary">
+            <strong>{totalSentences.toLocaleString('vi-VN')}</strong><span>câu trong thư viện</span>
+            <i />
+            <strong>{topics.length}</strong><span>chủ đề HSK {activeLevel}</span>
+          </div>
+          <label className="vocab-search conversation-search">
+            <Search size={16} />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm chủ đề..." aria-label="Tìm chủ đề giao tiếp" />
+          </label>
+          <div className="vocab-topic-catalog">
+            {visibleTopics.map((topic, index) => (
+              <button className="vocab-topic-link" key={topic.id} onClick={() => onSelectTopic(topic.id)}>
+                <span><MessageCircle size={16} /></span>
+                <span className="vocab-topic-link-copy"><strong>{topic.title}</strong><small>10 câu · Chủ đề {String(index + 1).padStart(2, '0')}</small></span>
+                <ArrowRight size={15} />
+              </button>
+            ))}
+          </div>
+          {visibleTopics.length === 0 && <div className="empty-state"><Search size={23} /><strong>Chưa tìm thấy chủ đề phù hợp</strong><span>Thử tìm bằng từ khóa khác.</span></div>}
+        </>
+      )}
+      {showingTopics && <div className="conversation-sentence-list">
+        {selectedTopic.sentences.map((sentence, index) => (
+          <article className="conversation-sentence" key={sentence.id}>
+            <span className="conversation-index">{String(index + 1).padStart(2, '0')}</span>
+            <div className="conversation-copy"><strong lang="zh">{sentence.hanzi}</strong><span>{sentence.meaning}</span></div>
+            <button type="button" className="word-audio conversation-audio" onClick={() => onSpeak(sentence.hanzi)} aria-label={`Nghe cả câu: ${sentence.hanzi}`} title="Nghe cả câu">
+              <Volume2 size={18} />
+            </button>
+          </article>
+        ))}
+      </div>}
     </div>
   );
 }
